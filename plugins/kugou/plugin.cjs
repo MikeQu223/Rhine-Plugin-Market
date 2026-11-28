@@ -71000,6 +71000,16 @@ async function fetchLyrics(api, provider, track) {
 
 // MusicBridge/local-plugins/kugou/index.mjs
 var import_kugou_transport = __toESM(require_kugou_transport(), 1);
+function normalizeKugouCredentials(credentials) {
+  if (!credentials || typeof credentials !== "object") {
+    return credentials;
+  }
+  const userId = Number(credentials.userid);
+  if (Number.isSafeInteger(userId) && userId > 0) {
+    credentials.userid = userId;
+  }
+  return credentials;
+}
 function requestFromHost(host, route, params, transport) {
   return transport.dispatch({ route, params, cookies: host.cookies() }).then(
     (result) => {
@@ -71007,12 +71017,15 @@ function requestFromHost(host, route, params, transport) {
         host.acceptCookies(JSON.stringify([line]));
       }
       if (result.kugouCredentials) {
-        host.secretState().kugouCredentials = result.kugouCredentials;
+        host.secretState().kugouCredentials = normalizeKugouCredentials(
+          result.kugouCredentials
+        );
       }
       return result;
     },
     (error) => {
       if (error.kugouCredentials) {
+        error.kugouCredentials = normalizeKugouCredentials(error.kugouCredentials);
         host.secretState().kugouCredentials = error.kugouCredentials;
       }
       throw error;

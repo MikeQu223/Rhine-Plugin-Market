@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "kugou",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "kind": "official",
     "publisher": "local-p1",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "4b895f431048d838d6f5268839c57fba7886eb3de93600ed772ba579dc73b0c4",
-        "size": 2294474
+        "sha256": "2290de0b9a7e8b151aa4719b3fd74545a168246fc23a2ef3a9b74bc8f23551de",
+        "size": 2294898
     },
     "files": [
         {
@@ -105,7 +105,7 @@
                         },
                         {
                             "secret": "$variant.userid",
-                            "kind": "positiveInteger"
+                            "kind": "nonEmpty"
                         }
                     ]
                 }
