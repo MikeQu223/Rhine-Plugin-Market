@@ -1,7 +1,7 @@
 # 案例：从上游 API 仓库到 NetEase 插件
 
 本文件以市场中的 `plugins/netease/` 为例，说明一个平台插件如何从上游 Node API 包适配到 Rhine 契约。
-当前版本：`2.1.1`，manifest `schemaVersion: 2`、`apiVersion: "2.0"`。
+当前版本 `2.1.3` 使用 manifest `schemaVersion: 2` 和 `apiVersion: "2.0"`。
 
 > 平台协议、上游依赖和平台资产只存在于独立插件仓库；主仓库 core 不含这些内容。
 > 通用契约见 [插件包要求](PLUGIN-REQUIREMENTS.md) 和 [适配器开发指南](ADAPTER-GUIDE.md)。
@@ -74,7 +74,7 @@ plugins/netease/              # 市场运行时文件
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "netease",
-    "version": "2.1.1",
+    "version": "2.1.3",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": { "file": "plugin.cjs" },
@@ -226,6 +226,13 @@ function track(raw) {
 - 平台内部档位放 `qualityId` / `providerTier`；core 不做平台音质翻译。
 - 替代音源由 `alternativeSource` 声明；没有 URL 时返回结构化错误，不要返回空对象。
 - HTTP URL 在 `media.allowHttp: false` 下会被拒绝；移动端 ATS 也会拦截。
+
+### 歌词罗马音
+
+网易云返回带时间的罗马音时，`lyrics` 会在 `LyricsDocument` 中附加可选的 `romanization` 字段。
+`romanization.line` 读取 `romalrc`，`romanization.word` 读取 `yromalrc`。两条时间轴各有自己的
+`offsetMs` 和 `lines`，逐字轨的 `words` 保留上游分段的起止时间。播放器可以据此与原文对齐。
+只有一条可用时只返回这一条，两条均无有效时间数据时省略 `romanization`。
 
 ## 8. 登录与凭据
 
