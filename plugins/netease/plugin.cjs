@@ -244540,13 +244540,36 @@ var require_artist_songs2 = __commonJS({
   "sources/netease/artist-songs.cjs"(exports2, module2) {
     "use strict";
     var PAGE_SIZE = 100;
+    function normalizePlaylistSubscribeParams(values) {
+      const input = values && typeof values === "object" ? values : {};
+      const id = String(input.id ?? "").trim();
+      if (!/^[0-9]{1,20}$/.test(id)) {
+        const error = new Error("\u6B4C\u5355\u6807\u8BC6\u65E0\u6548");
+        error.code = 400;
+        throw error;
+      }
+      const action = String(input.t ?? "").trim();
+      if (action !== "1" && action !== "2") {
+        const error = new Error("\u6B4C\u5355\u6536\u85CF\u64CD\u4F5C\u53C2\u6570\u65E0\u6548");
+        error.code = 400;
+        throw error;
+      }
+      const normalized = { ...input, id, t: action };
+      delete normalized.checkToken;
+      return normalized;
+    }
     function wrapCreate2(createLegacy, artistSongs2, request, songItem) {
       return function create2(host, options) {
         const plugin = createLegacy(host, options);
         const dispatch = plugin.dispatchNative.bind(plugin);
+        const dispatchRoute = typeof plugin.dispatchRoute === "function" ? plugin.dispatchRoute.bind(plugin) : null;
         return {
           ...plugin,
           async dispatchNative(operation, args = []) {
+            if (operation === "mutate" && args[0] === "/playlist/subscribe") {
+              const normalized = normalizePlaylistSubscribeParams(args[1]);
+              return dispatch(operation, [args[0], normalized, ...args.slice(2)]);
+            }
             if (operation !== "trackPage") {
               return dispatch(operation, args);
             }
@@ -244589,11 +244612,19 @@ var require_artist_songs2 = __commonJS({
               page.total = body.total;
             }
             return page;
-          }
+          },
+          ...dispatchRoute ? {
+            async dispatchRoute(route, params = {}) {
+              if (route === "/playlist/subscribe") {
+                return dispatchRoute(route, normalizePlaylistSubscribeParams(params));
+              }
+              return dispatchRoute(route, params);
+            }
+          } : {}
         };
       };
     }
-    module2.exports = { wrapCreate: wrapCreate2 };
+    module2.exports = { wrapCreate: wrapCreate2, normalizePlaylistSubscribeParams };
   }
 });
 
