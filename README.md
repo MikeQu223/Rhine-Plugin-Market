@@ -20,7 +20,7 @@ plugins/<id>/...
 - [适配器开发指南](docs/ADAPTER-GUIDE.md)：从上游 API 包到 `plugin.cjs` 的完整流程、transport、
   归一化、登录、评论、测试与常见错误。
 - [插件市场约定](docs/MARKETPLACE.md)：索引格式、安装流程、数据目录、启用/禁用/卸载。
-- [案例：NetEase 插件](docs/CASE-NETEASE.md)：当前 `2.1.1` 插件的实际目录、manifest、transport、
+- [案例：NetEase 插件](docs/CASE-NETEASE.md)：当前 `2.1.3` 插件的实际目录、manifest、transport、
   条目映射、评论和发布检查。
 
 完整 Port/模型契约以主仓库 `MusicBridge/plugins/sdk/README.md`、`port.d.ts` 和
@@ -75,7 +75,7 @@ RHINE_PLUGIN_MARKETPLACE_URL="file:///Users/mikequ/Desktop/RhineMarket/index.jso
 
 ```bash
 node scripts/build-artist-plugins.cjs
-node --test scripts/test-artist-plugins.cjs
+node --test scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs
 ```
 
 生成的 `plugins/<id>/plugin.cjs` 和 manifest 是市场运行时文件；`sources/` 不随插件下载。
