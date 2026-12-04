@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "netease",
-    "version": "2.1.2",
+    "version": "2.1.4",
     "kind": "official",
     "publisher": "local-p1",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "511364763fb73ac785566a10af3a9cf86be3cae7841e8d00bacec4df0b0081a8",
-        "size": 11941347
+        "sha256": "4ba33e61b004c032032d5203098b2584a2ee7b76b07540b6066725573001acf3",
+        "size": 11943279
     },
     "files": [
         {

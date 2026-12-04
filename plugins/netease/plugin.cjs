@@ -34,6 +34,53 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// sources/netease/romanization.cjs
+var require_romanization = __commonJS({
+  "sources/netease/romanization.cjs"(exports2, module2) {
+    "use strict";
+    function validTiming({ startMs, endMs }) {
+      return Number.isSafeInteger(startMs) && startMs >= 0 && (endMs === null || Number.isSafeInteger(endMs) && endMs >= startMs);
+    }
+    function readTrack(content, parse, parseTags) {
+      if (typeof content !== "string" || !content) {
+        return void 0;
+      }
+      const lines = parse(content).filter((line) => line.text && validTiming(line) && line.words.every(validTiming)).map(({ startMs, endMs, text, words }) => ({ startMs, endMs, text, words }));
+      if (lines.length === 0) {
+        return void 0;
+      }
+      const offset = Number(parseTags(content).offset || 0);
+      return {
+        offsetMs: Number.isFinite(offset) && Math.abs(offset) <= 1e4 ? offset : 0,
+        lines
+      };
+    }
+    function withRomanization(normalizeLyrics, { parseLrc, parseWordLyrics, parseTags }) {
+      return function normalize(provider, body, metadata) {
+        const result2 = normalizeLyrics(provider, body, metadata);
+        if (provider !== "netease" || !result2.document) {
+          return result2;
+        }
+        const raw = body.response || body;
+        const line = readTrack(raw.romalrc?.lyric, parseLrc, parseTags);
+        const word = readTrack(
+          raw.yromalrc?.lyric,
+          (content) => parseWordLyrics(content, "yrc"),
+          parseTags
+        );
+        if (line || word) {
+          result2.document.romanization = {
+            ...line && { line },
+            ...word && { word }
+          };
+        }
+        return result2;
+      };
+    }
+    module2.exports = { withRomanization };
+  }
+});
+
 // sources/netease/legacy.cjs
 var require_legacy = __commonJS({
   "sources/netease/legacy.cjs"(exports2, module2) {
@@ -243244,7 +243291,15 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
             }
           };
         }
-        module22.exports = { parseLrc, parseWordLyrics, normalizeLyrics };
+        module22.exports = {
+          parseLrc,
+          parseWordLyrics,
+          normalizeLyrics: require_romanization().withRomanization(normalizeLyrics, {
+            parseLrc,
+            parseWordLyrics,
+            parseTags
+          })
+        };
       }
     });
     var require_netease_transport = __commonJS2({
