@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-// 只公开兼容基底已有的请求实现和映射，分页模块直接引用锁定的上游包。
+// 保留兼容基底与上游请求，接入歌手分页和 MV 清晰度选择。
 const exposeLegacy = {
     name: 'expose-legacy-netease-artist-songs',
     setup(build) {
@@ -14,7 +14,7 @@ const exposeLegacy = {
                 '(globalThis.__rhineTmpdir || require("os").tmpdir())',
             );
             const exports = '\nmodule.exports = { ...module.exports, __rhine: {' +
-                ' request: (...args) => require_request()(...args), songItem: parse } };\n';
+                ' Api: API, request: (...args) => require_request()(...args), songItem: parse } };\n';
             return { contents: contents + exports, loader: 'js', resolveDir: path.dirname(args.path) };
         });
         build.onResolve({ filter: /^@neteasecloudmusicapienhanced\/api\/module\/artist_songs\.js$/ }, () => {

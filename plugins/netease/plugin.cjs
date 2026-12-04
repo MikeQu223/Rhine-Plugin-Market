@@ -244490,13 +244490,13 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
         }
       };
     }
-    module2.exports = { ...module2.exports, __rhine: { request: (...args) => require_request()(...args), songItem: parse } };
+    module2.exports = { ...module2.exports, __rhine: { Api: API, request: (...args) => require_request()(...args), songItem: parse } };
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
+// ../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
 var require_option = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
+  "../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
     var createOption = (query, crypto2 = "", checkToken = false) => {
       return {
         crypto: query.crypto || crypto2 || "",
@@ -244516,9 +244516,9 @@ var require_option = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
+// ../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
 var require_artist_songs = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
+  "../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244628,6 +244628,75 @@ var require_artist_songs2 = __commonJS({
   }
 });
 
+// sources/netease/mv-quality.cjs
+var require_mv_quality = __commonJS({
+  "sources/netease/mv-quality.cjs"(exports2, module2) {
+    "use strict";
+    var mediaId = /^[1-9][0-9]{0,19}$/;
+    function selectVideoResolutions(bitrates, preferred) {
+      const reported = Array.isArray(bitrates) ? bitrates.map((entry) => Number(entry?.br ?? entry)) : Object.keys(bitrates || {}).map(Number);
+      const availableResolutions = [...new Set(reported.filter(
+        (value) => Number.isSafeInteger(value) && value > 0 && value <= 1080
+      ))].sort((left, right) => right - left);
+      const candidates = availableResolutions.length ? availableResolutions : [1080, 720, 480];
+      if (!Number.isSafeInteger(preferred) || preferred <= 0) {
+        return { availableResolutions, resolutions: candidates };
+      }
+      const withinPreference = candidates.filter((resolution) => resolution <= preferred);
+      return {
+        availableResolutions,
+        resolutions: withinPreference.length ? withinPreference : candidates.slice(-1)
+      };
+    }
+    async function resolveMv2(track, valid = () => true) {
+      const songId = String(track?.id ?? "");
+      if (!mediaId.test(songId)) {
+        throw new Error("\u6B4C\u66F2\u6807\u8BC6\u65E0\u6548");
+      }
+      let id = String(track.videoID ?? "");
+      if (id && !mediaId.test(id)) {
+        throw new Error("\u89C6\u9891\u6807\u8BC6\u65E0\u6548");
+      }
+      if (!id) {
+        const songs = await this.request("/song/detail", { ids: songId }, [200], valid);
+        const song = (songs.songs || []).find((entry) => String(entry.id) === songId);
+        if (!song) {
+          throw new Error("\u672A\u627E\u5230\u5F53\u524D\u6B4C\u66F2");
+        }
+        id = String(song.mv ?? song.mvid ?? "");
+        if (!mediaId.test(id)) {
+          return null;
+        }
+      }
+      const detail = await this.request("/mv/detail", { mvid: id }, [200], valid);
+      const data = detail.data || {};
+      const { availableResolutions, resolutions } = selectVideoResolutions(data.brs, track.videoResolution);
+      for (const resolution of resolutions) {
+        const reply = await this.request("/mv/url", { id, r: resolution }, [200], valid);
+        const source = reply.data || {};
+        if (!source.url) {
+          continue;
+        }
+        const url = new URL(source.url);
+        if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+          throw new Error("MV \u64AD\u653E\u5730\u5740\u65E0\u6548");
+        }
+        return {
+          id,
+          title: String(data.name || track.title || ""),
+          cover: String(data.cover || ""),
+          duration: Number(data.duration) || 0,
+          resolution: Number(source.r) || resolution,
+          availableResolutions,
+          url: url.href
+        };
+      }
+      throw new Error("\u5173\u8054 MV \u6682\u65E0\u53EF\u7528\u89C6\u9891\uFF0C\u8BF7\u767B\u5F55\u540E\u91CD\u8BD5");
+    }
+    module2.exports = { resolveMv: resolveMv2 };
+  }
+});
+
 // sources/netease/index.mjs
 var index_exports = {};
 __export(index_exports, {
@@ -244637,6 +244706,8 @@ module.exports = __toCommonJS(index_exports);
 var import_legacy = __toESM(require_legacy(), 1);
 var import_artist_songs = __toESM(require_artist_songs(), 1);
 var import_artist_songs2 = __toESM(require_artist_songs2(), 1);
+var import_mv_quality = __toESM(require_mv_quality(), 1);
+import_legacy.default.__rhine.Api.prototype.mv = import_mv_quality.resolveMv;
 var create = (0, import_artist_songs2.wrapCreate)(import_legacy.default.create, import_artist_songs.default, import_legacy.default.__rhine.request, import_legacy.default.__rhine.songItem);
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
