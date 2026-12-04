@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-// 为兼容基底接入罗马音解析，并公开分页所需的请求实现和映射。
+// 保留罗马音解析，并为歌手分页和 MV 解析公开兼容基底的实现。
 const exposeLegacy = {
     name: 'expose-legacy-netease-artist-songs',
     setup(build) {
@@ -28,7 +28,7 @@ const exposeLegacy = {
 };`,
             );
             const exports = '\nmodule.exports = { ...module.exports, __rhine: {' +
-                ' request: (...args) => require_request()(...args), songItem: parse } };\n';
+                ' Api: API, request: (...args) => require_request()(...args), songItem: parse } };\n';
             return { contents: withRomanization + exports, loader: 'js', resolveDir: path.dirname(args.path) };
         });
         build.onResolve({ filter: /^@neteasecloudmusicapienhanced\/api\/module\/artist_songs\.js$/ }, () => {
