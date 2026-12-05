@@ -97,6 +97,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          CLIENT_VERSION: ${{ inputs.client_version }}
           MARKET_COMMIT: ${{ github.sha }}
           SDK_COMMIT: ${{ needs.package.outputs.sdk_commit }}
         run: |
@@ -107,8 +108,15 @@ jobs:
             echo "Release tag already exists: $RELEASE_TAG"
             exit 1
           fi
+          minimum_client_note="Minimum client version: $CLIENT_VERSION"
+          notes="$(printf '%s\n\nSDK commit: %s\n' "$minimum_client_note" "$SDK_COMMIT")"
           gh release create "$RELEASE_TAG" "$packages"/*.rhineplugin --repo "$GITHUB_REPOSITORY" \
-            --draft --target "$MARKET_COMMIT" --title "$RELEASE_TAG" --notes "SDK commit: $SDK_COMMIT"
+            --draft --target "$MARKET_COMMIT" --title "$RELEASE_TAG" --notes "$notes"
+          draft_notes="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
+          if ! grep -Fxq -- "$minimum_client_note" <<< "$draft_notes"; then
+            echo "Draft release is missing the expected client requirement: $minimum_client_note" >&2
+            exit 1
+          fi
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
           gh api --header 'X-GitHub-Api-Version: 2026-03-10' \
             "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$release"
