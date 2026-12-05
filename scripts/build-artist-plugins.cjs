@@ -24,7 +24,11 @@ async function build() {
     if (upstream.version !== '4.41.1') {
         throw new Error('上游 API 版本与插件锁定版本不一致');
     }
-    for (const id of ['netease', 'qq']) {
+    const ids = process.argv.slice(2);
+    for (const id of ids.length ? ids : ['netease', 'qq']) {
+        if (!Object.hasOwn(baselineHashes, id)) {
+            throw new Error('未知插件：' + id);
+        }
         const source = path.join(marketRoot, 'sources', id);
         const directory = path.join(marketRoot, 'plugins', id);
         const outfile = path.join(directory, 'plugin.cjs');

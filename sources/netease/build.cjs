@@ -3,6 +3,38 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// The pinned compatibility bundle already contains both tunnel agents. Keep its original bytes verifiable.
+function withPlaybackProxy(source) {
+    const replaceOnce = (from, to) => {
+        if (source.split(from).length !== 2) {
+            throw new Error('网易云播放代理接入点与锁定基底不一致：' + from);
+        }
+        source = source.replace(from, to);
+    };
+    replaceOnce(
+        'return transport.dispatch({ route, params, cookies: host.cookies(), diagnostics: host.diagnostics }).then(',
+        'return require("./system-proxy.cjs").dispatch(process.platform, host, route, () => ' +
+            'transport.dispatch({ route, params, cookies: host.cookies(), diagnostics: host.diagnostics })).then(',
+    );
+    replaceOnce(
+        'const res = await axios2({\n        method: "POST",\n        url: APP_CONF.apiDomain + "/api/bsr/sk/get",',
+        'const res = await rhinePlaybackPost(axios2, {\n        method: "POST",\n        url: APP_CONF.apiDomain + "/api/bsr/sk/get",',
+    );
+    replaceOnce(
+        'axios2(settings).then(async (res) => {',
+        '(uri === "/api/song/enhance/player/url/v1" && crypto2 === "xeapi" ' +
+            '? rhinePlaybackPost(axios2, settings) : axios2(settings)).then(async (res) => {',
+    );
+    return source + `
+function rhinePlaybackPost(axiosClient, config) {
+  return require("./system-proxy.cjs").request(axiosClient, config, (proxy) =>
+    proxy.protocol === "socks5h:"
+      ? new (require_dist9().SocksProxyAgent)(proxy.href)
+      : new (require_dist().HttpsProxyAgent)(proxy.href));
+}
+`;
+}
+
 // 保留罗马音解析，并为歌手分页和 MV 解析公开兼容基底的实现。
 const exposeLegacy = {
     name: 'expose-legacy-netease-artist-songs',
@@ -29,7 +61,7 @@ const exposeLegacy = {
             );
             const exports = '\nmodule.exports = { ...module.exports, __rhine: {' +
                 ' Api: API, request: (...args) => require_request()(...args), songItem: parse } };\n';
-            return { contents: withRomanization + exports, loader: 'js', resolveDir: path.dirname(args.path) };
+            return { contents: withPlaybackProxy(withRomanization) + exports, loader: 'js', resolveDir: path.dirname(args.path) };
         });
         build.onResolve({ filter: /^@neteasecloudmusicapienhanced\/api\/module\/artist_songs\.js$/ }, () => {
             const root = process.env.RHINE_PANEL_ROOT || process.cwd();
