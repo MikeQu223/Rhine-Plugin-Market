@@ -81,6 +81,42 @@ var require_romanization = __commonJS({
   }
 });
 
+// sources/netease/system-proxy.cjs
+var require_system_proxy = __commonJS({
+  "sources/netease/system-proxy.cjs"(exports2, module2) {
+    "use strict";
+    var { AsyncLocalStorage } = require("node:async_hooks");
+    var playbackHost = new AsyncLocalStorage();
+    function dispatch(platform, host, route, send) {
+      if (platform === "win32" && route === "/song/url/v1" && typeof host.resolveSystemProxy === "function") {
+        return playbackHost.run(host, send);
+      }
+      return send();
+    }
+    async function request(axios, config, createAgent) {
+      const host = playbackHost.getStore();
+      if (!host) {
+        return axios(config);
+      }
+      const address = await host.resolveSystemProxy(config.url);
+      if (!address) {
+        return axios(config);
+      }
+      const proxy = new URL(address);
+      if (!["http:", "https:", "socks5h:"].includes(proxy.protocol)) {
+        throw new Error("Unsupported system proxy protocol");
+      }
+      const agent = createAgent(proxy);
+      try {
+        return await axios({ ...config, proxy: false, httpsAgent: agent });
+      } finally {
+        agent.destroy();
+      }
+    }
+    module2.exports = { dispatch, request };
+  }
+});
+
 // sources/netease/legacy.cjs
 var require_legacy = __commonJS({
   "sources/netease/legacy.cjs"(exports2, module2) {
@@ -44036,7 +44072,7 @@ MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDgtQn2JZ34ZC28NWYpAUd98iZ37BUrX/aKzmFbt7cl
             timestamp,
             uid: ""
           };
-          const res = await axios2({
+          const res = await rhinePlaybackPost(axios2, {
             method: "POST",
             url: APP_CONF.apiDomain + "/api/bsr/sk/get",
             headers: {
@@ -203383,7 +203419,7 @@ dialog {
             } else {
               settings.proxy = false;
             }
-            axios2(settings).then(async (res) => {
+            (uri === "/api/song/enhance/player/url/v1" && crypto2 === "xeapi" ? rhinePlaybackPost(axios2, settings) : axios2(settings)).then(async (res) => {
               const body = res.data;
               const setCookies = res.headers["set-cookie"] || [];
               const cleanCookie = (x) => x.replace(/\s*Domain=[^(;|$)]+;*/, "");
@@ -244483,7 +244519,7 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
     }
     installInterceptors();
     function requestFromHost(host, route, params, transport) {
-      return transport.dispatch({ route, params, cookies: host.cookies(), diagnostics: host.diagnostics }).then((result2) => {
+      return require_system_proxy().dispatch(process.platform, host, route, () => transport.dispatch({ route, params, cookies: host.cookies(), diagnostics: host.diagnostics })).then((result2) => {
         for (const line of result2.cookies || []) {
           host.acceptCookies(JSON.stringify([line]));
         }
@@ -244545,13 +244581,16 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
         }
       };
     }
+    function rhinePlaybackPost(axiosClient, config) {
+      return require_system_proxy().request(axiosClient, config, (proxy) => proxy.protocol === "socks5h:" ? new (require_dist9()).SocksProxyAgent(proxy.href) : new (require_dist()).HttpsProxyAgent(proxy.href));
+    }
     module2.exports = { ...module2.exports, __rhine: { Api: API, request: (...args) => require_request()(...args), songItem: parse } };
   }
 });
 
-// ../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
 var require_option = __commonJS({
-  "../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
     var createOption = (query, crypto2 = "", checkToken = false) => {
       return {
         crypto: query.crypto || crypto2 || "",
@@ -244571,9 +244610,9 @@ var require_option = __commonJS({
   }
 });
 
-// ../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
 var require_artist_songs = __commonJS({
-  "../../../../AppData/Local/Temp/rhine-mv-quality-10aee8ff54504b2c83fd2a283d3ce22f/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
