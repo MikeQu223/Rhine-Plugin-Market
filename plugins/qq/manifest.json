@@ -2,7 +2,7 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "qq",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "kind": "official",
     "publisher": "local-p1",
     "requiresHost": ">=2.0 <3.0",
@@ -332,7 +332,8 @@
             "y.qq.com"
         ],
         "allowHttp": false,
-        "schemePolicy": "https"
+        "schemePolicy": "https",
+        "userAgent": "QQMusic 14090008(android 10)"
     },
     "links": {
         "parse": false,

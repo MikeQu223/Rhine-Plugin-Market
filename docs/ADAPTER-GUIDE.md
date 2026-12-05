@@ -96,6 +96,7 @@ manifest 是插件边界，不是事后补充。先回答：
 - `display.default` 全局只能有一个插件声明。
 - `credentials` 必须声明命名空间；需要持久化的 secret 用 `inject` / `responseSecrets`。
 - `media.hosts` / `coverHosts` 必须覆盖真实媒体和封面域名；HTTP 只在明确允许时使用。
+- `media.userAgent` 填写上游客户端请求媒体时使用的 `User-Agent`；宿主默认发送 Qt 的 `Mozilla/5.0`，被 CDN 拒绝时必须显式声明。
 
 ## 4. 入口只做分派
 

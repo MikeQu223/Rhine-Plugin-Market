@@ -1,7 +1,7 @@
 # 案例：从上游 API 仓库到 NetEase 插件
 
 本文件以市场中的 `plugins/netease/` 为例，说明一个平台插件如何从上游 Node API 包适配到 Rhine 契约。
-当前版本 `2.1.3` 使用 manifest `schemaVersion: 2` 和 `apiVersion: "2.0"`。
+当前版本 `2.1.6` 使用 manifest `schemaVersion: 2` 和 `apiVersion: "2.0"`。
 
 > 平台协议、上游依赖和平台资产只存在于独立插件仓库；主仓库 core 不含这些内容。
 > 通用契约见 [插件包要求](PLUGIN-REQUIREMENTS.md) 和 [适配器开发指南](ADAPTER-GUIDE.md)。
@@ -74,7 +74,7 @@ plugins/netease/              # 市场运行时文件
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "netease",
-    "version": "2.1.3",
+    "version": "2.1.6",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": { "file": "plugin.cjs" },
@@ -138,7 +138,8 @@ plugins/netease/              # 市场运行时文件
         "hosts": ["music.126.net", "*.music.126.net", "music.163.com", "*.music.163.com"],
         "coverHosts": ["music.126.net", "*.music.126.net", "music.163.com", "*.music.163.com"],
         "allowHttp": false,
-        "schemePolicy": "https"
+        "schemePolicy": "https",
+        "userAgent": "NeteaseMusic/9.5.61.260802021928(9005061);Dalvik/2.1.0 (Linux; U; Android 12; HBN-AL00 Build/cd737a2.0)"
     }
 }
 ```
@@ -226,6 +227,7 @@ function track(raw) {
 - 平台内部档位放 `qualityId` / `providerTier`；core 不做平台音质翻译。
 - 替代音源由 `alternativeSource` 声明；没有 URL 时返回结构化错误，不要返回空对象。
 - HTTP URL 在 `media.allowHttp: false` 下会被拒绝；移动端 ATS 也会拦截。
+- `media.userAgent` 取自锁定上游 `util/request.js` 的 `userAgentMap.api.android`，即取址请求本身使用的客户端 UA。实测高阶档位（高清臻音/超清母带）会落到 `d1.music.126.net`，该节点对 Qt 默认的 `Mozilla/5.0` 返回 403；显式声明上游 UA 后恢复 206。
 
 ### 歌词罗马音
 

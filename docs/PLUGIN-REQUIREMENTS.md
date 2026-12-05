@@ -73,7 +73,7 @@ plugins/<id>/
 | `library` | 资料库栏位、喜欢的模型、歌单编辑规则 |
 | `login` | 登录方式、轮询、失败文案 |
 | `credentials` | 凭据命名空间、注入/回写、auth 表达式、legacy 迁移 |
-| `media` | 播放/封面 host、scheme 策略、封面 transform |
+| `media` | 播放/封面 host、scheme 策略、封面 transform、媒体请求 `userAgent` |
 | `cache` | TTL、磁盘缓存 operation、版本、最大条目 |
 | `routes` | 需要原始路由时的 prefix/legacy 声明 |
 
@@ -253,6 +253,7 @@ operation 的缓存以保证重试有效。
 - 需要跨 cookie 保存的私有状态用 manifest `credentials.responseSecrets`；需要注入的用 `credentials.inject`。
 - 媒体 URL 必须落在 manifest `media.hosts` / `alternativeHosts` 内；封面落在 `media.coverHosts`。
 - `media.allowHttp` / `schemePolicy` 必须与真实 URL 一致；移动端 ATS 会拦截 HTTP。
+- `media.userAgent` 声明宿主下载媒体时使用的 `User-Agent`，缺省时宿主保留 Qt 默认值。Qt 6 默认发送 `Mozilla/5.0`，部分 CDN 会据此返回 403；此时必须填写上游客户端实际使用的 UA，不要在宿主内硬编码平台字符串。
 - ZIP 与文件摘要用于完整性检查，发布者身份另行展示。用户确认后才可执行插件入口。
 
 ## 7. 发布前验证

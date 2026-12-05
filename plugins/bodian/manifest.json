@@ -2,7 +2,7 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "bodian",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "kind": "third-party",
     "publisher": "local",
     "requiresHost": ">=2.0 <3.0",
@@ -265,7 +265,8 @@
             "*.y.qq.com"
         ],
         "allowHttp": false,
-        "schemePolicy": "https"
+        "schemePolicy": "https",
+        "userAgent": "BoDianMusic/5.9.1 (Android; cn.wenyu.bodian)"
     },
     "search": {
         "enabled": true,

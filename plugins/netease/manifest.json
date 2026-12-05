@@ -2,7 +2,7 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "netease",
-    "version": "2.1.5",
+    "version": "2.1.6",
     "kind": "official",
     "publisher": "local-p1",
     "requiresHost": ">=2.0 <3.0",
@@ -456,7 +456,8 @@
             "*.music.163.com"
         ],
         "allowHttp": false,
-        "schemePolicy": "https"
+        "schemePolicy": "https",
+        "userAgent": "NeteaseMusic/9.5.61.260802021928(9005061);Dalvik/2.1.0 (Linux; U; Android 12; HBN-AL00 Build/cd737a2.0)"
     },
     "links": {
         "parse": true,
